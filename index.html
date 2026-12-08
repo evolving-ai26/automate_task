@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Automate Task</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Shared Snowfall Layer (active on both Login & App) -->
+  <canvas id="snowCanvas" class="snow-canvas"></canvas>
+
+  <!-- ===== 1. INTERACTIVE CHRISTMAS LOGIN / SIGNUP SCREEN ===== -->
+  <section id="authScreen" class="auth-screen">
+    <div class="auth-orb orb-1"></div>
+    <div class="auth-orb orb-2"></div>
+    <div class="auth-orb orb-3"></div>
+
+    <div class="auth-card">
+      <div class="auth-top-row">
+        <div class="auth-brand">
+          <span class="logo-icon">⚡</span>
+          <span>Automate Task</span>
+        </div>
+        <button type="button" id="authSnowBtn" class="mini-pill" title="Toggle snowfall">❄️ Snow ON</button>
+      </div>
+
+      <!-- Interactive Christmas Countdown inside Login -->
+      <div class="login-xmas-box" id="loginXmasBox">
+        <div class="login-xmas-head">
+          <span>🎄 Christmas Countdown</span>
+          <button type="button" id="authSparkleBtn" class="xmas-sparkle-btn" title="Celebrate!">✨ Sparkle</button>
+        </div>
+        <div class="xmas-timer-grid" id="authXmasTimer">
+          <div class="xmas-unit"><strong id="authDays">00</strong><small>Days</small></div>
+          <div class="xmas-unit"><strong id="authHours">00</strong><small>Hrs</small></div>
+          <div class="xmas-unit"><strong id="authMins">00</strong><small>Min</small></div>
+          <div class="xmas-unit"><strong id="authSecs">00</strong><small>Sec</small></div>
+        </div>
+      </div>
+
+      <h1 id="authHeading">Welcome back</h1>
+      <p class="muted" id="authSubtext">Sign in to sync your tasks, focus sessions, and analytics.</p>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" data-auth-mode="login">Sign In</button>
+        <button type="button" class="auth-tab" data-auth-mode="signup">Create Account</button>
+      </div>
+
+      <form id="authForm" novalidate>
+        <div class="field" id="authNameWrap" hidden>
+          <label for="authName">Your Name</label>
+          <input type="text" id="authName" placeholder="e.g. Sam" autocomplete="name" />
+        </div>
+
+        <div class="field">
+          <label for="authEmail">Email</label>
+          <input type="email" id="authEmail" placeholder="you@example.com" autocomplete="email" required />
+        </div>
+
+        <div class="field">
+          <label for="authPassword">Password</label>
+          <div class="pass-wrap">
+            <input type="password" id="authPassword" placeholder="Minimum 8 characters" autocomplete="current-password" required />
+            <button type="button" id="togglePass" class="pass-eye" aria-label="Show or hide password">👁️</button>
+          </div>
+        </div>
+
+        <p class="form-error" id="authError" role="alert"></p>
+
+        <button type="submit" class="btn primary full-btn" id="authSubmitBtn">
+          <span>Sign In</span>
+        </button>
+      </form>
+
+      <p class="auth-foot">Connected to PocketBase (127.0.0.1:8090) · ⛄ Holiday Edition</p>
+    </div>
+  </section>
+
+  <!-- ===== 2. MAIN WORKSPACE (Shown after login) ===== -->
+  <div id="appShell" class="app-shell hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar" aria-label="Sidebar">
+      <div class="logo"><span class="logo-icon">⚡</span> Automate Task</div>
+
+      <nav aria-label="Main navigation">
+        <button class="nav-item active" data-section="dashboard">🏠 <span>Dashboard</span></button>
+        <button class="nav-item" data-section="tasks">✅ <span>My Tasks</span></button>
+        <button class="nav-item" data-section="calendar">📅 <span>Calendar</span></button>
+        <button class="nav-item" data-section="assistant">🤖 <span>AI Assistant</span></button>
+        <button class="nav-item" data-section="analytics">📊 <span>Analytics</span></button>
+        <button class="nav-item" data-section="settings">⚙️ <span>Settings</span></button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-profile">
+          <div class="avatar" id="sideAvatar">U</div>
+          <div class="profile-info">
+            <strong id="sideName">User</strong>
+            <small id="sideEmail">user@example.com</small>
+          </div>
+        </div>
+        <button type="button" id="logoutBtn" class="btn logout-btn">🚪 Log Out</button>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-wrap">
+
+      <!-- TOP BAR -->
+      <header class="topbar">
+        <button id="menuToggle" class="icon-btn menu-toggle" aria-label="Open or close menu">☰</button>
+        <div class="search-box">
+          <input type="search" id="globalSearch" placeholder="Search tasks... (Ctrl + K)" aria-label="Search tasks" />
+        </div>
+        <span class="topbar-date" id="currentDate"></span>
+        <div class="notif-wrap">
+          <button id="notifBtn" class="icon-btn" aria-label="Notifications">🔔<span id="notifCount" class="badge">0</span></button>
+          <div id="notifPanel" class="notif-panel hidden"></div>
+        </div>
+        <span class="welcome-small">Hey, <strong id="topName">User</strong></span>
+        <div class="avatar" id="topAvatar">U</div>
+      </header>
+
+      <main>
+
+        <!-- ===== DASHBOARD ===== -->
+        <section id="dashboard" class="page active" aria-labelledby="dashTitle">
+          <div class="hero-banner">
+            <div>
+              <div class="greeting-pill">
+                <span id="greetingTag">✨ Focus Mode</span>
+                <button type="button" id="shuffleGreeting" class="shuffle-btn" title="New vibe">🎲</button>
+              </div>
+              <h1 id="dashTitle">Let’s make today count.</h1>
+              <p class="muted" id="dashSubtitle"></p>
+            </div>
+
+            <!-- Interactive Pomodoro Focus Widget -->
+            <div class="focus-widget">
+              <div class="focus-top">
+                <span class="focus-label" id="focusModeLabel">⏱️ Deep Focus (25m)</span>
+                <button type="button" id="focusModeSwitch" class="mini-pill">Break 5m</button>
+              </div>
+              <div class="focus-clock" id="focusClock">25:00</div>
+              <div class="focus-controls">
+                <button type="button" id="focusStartBtn" class="btn primary sm">Start</button>
+                <button type="button" id="focusResetBtn" class="btn sm">Reset</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===== CHRISTMAS SNOWMAN EVENT & COUNTDOWN CARD ===== -->
+          <article class="snowman-event" aria-label="Christmas Snowman Event">
+            <div class="snowman-visual" aria-hidden="true">
+              <div class="snowman-badge">🎄 Christmas Event</div>
+              <div class="snowman-art">⛄</div>
+              <span class="snowman-caption" id="snowmanMood">Frosty is cheering you on!</span>
+            </div>
+
+            <div class="snowman-content">
+              <div class="snowman-header">
+                <h2>❄️ Snowman Winter Sprint &amp; Christmas Countdown</h2>
+                <span class="festive-pill" id="snowballCounter">☃️ 0 Snowballs Tossed</span>
+              </div>
+
+              <div class="app-xmas-countdown">
+                <span class="xmas-cd-label">🎅 Time until Christmas (Dec 25):</span>
+                <div class="xmas-timer-grid compact">
+                  <div class="xmas-unit"><strong id="appDays">00</strong><small>Days</small></div>
+                  <div class="xmas-unit"><strong id="appHours">00</strong><small>Hrs</small></div>
+                  <div class="xmas-unit"><strong id="appMins">00</strong><small>Min</small></div>
+                  <div class="xmas-unit"><strong id="appSecs">00</strong><small>Sec</small></div>
+                </div>
+              </div>
+
+              <p class="snowman-desc">
+                Toss a snowball burst, add a festive holiday task straight to PocketBase, or toggle snowfall anytime.
+              </p>
+
+              <div class="snowman-actions">
+                <button type="button" id="tossSnowballBtn" class="btn primary sm">❄️ Toss Snowball</button>
+                <button type="button" id="addHolidayTaskBtn" class="btn sm">🎁 Add Christmas Task</button>
+                <button type="button" id="toggleSnowBtn" class="btn sm">🌨️ Snow: ON</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Quick Add Bar -->
+          <form id="quickAddForm" class="quick-add-bar">
+            <input type="text" id="quickTaskInput" placeholder="⚡ Quick-add a task and hit Enter..." />
+            <select id="quickPriority" aria-label="Quick priority">
+              <option value="High">🔴 High</option>
+              <option value="Medium" selected>🟡 Medium</option>
+              <option value="Low">🟢 Low</option>
+            </select>
+            <button type="submit" class="btn primary">Add</button>
+          </form>
+
+          <div class="card-grid">
+            <article class="stat-card"><span class="stat-icon blue">📋</span><div><p>Total Tasks</p><strong id="statTotal">0</strong></div></article>
+            <article class="stat-card"><span class="stat-icon green">✔️</span><div><p>Completed</p><strong id="statDone">0</strong></div></article>
+            <article class="stat-card"><span class="stat-icon orange">⏳</span><div><p>Pending</p><strong id="statPending">0</strong></div></article>
+            <article class="stat-card"><span class="stat-icon purple">🚀</span><div><p>Productivity Score</p><strong id="statScore">0%</strong></div></article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Up next</h2>
+              <button type="button" class="link-btn" data-jump="tasks">View all →</button>
+            </div>
+            <div id="upcomingList"></div>
+          </article>
+        </section>
+
+        <!-- ===== TASKS ===== -->
+        <section id="tasks" class="page" aria-labelledby="tasksTitle">
+          <h1 id="tasksTitle">My Tasks</h1>
+          <p class="muted">Synced live with your PocketBase account.</p>
+
+          <article class="panel">
+            <h2 id="formTitle">Add a task</h2>
+            <form id="taskForm" novalidate>
+              <input type="hidden" id="taskId" />
+              <div class="form-grid">
+                <div class="field full">
+                  <label for="taskTitle">Task title</label>
+                  <input type="text" id="taskTitle" placeholder="e.g. Finish project report" />
+                </div>
+                <div class="field">
+                  <label for="taskCategory">Category</label>
+                  <select id="taskCategory">
+                    <option>Work</option><option>Personal</option><option>Study</option><option>Health</option><option>Other</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="taskPriority">Priority</label>
+                  <select id="taskPriority"><option>High</option><option selected>Medium</option><option>Low</option></select>
+                </div>
+                <div class="field">
+                  <label for="taskDue">Due date</label>
+                  <input type="date" id="taskDue" />
+                </div>
+              </div>
+              <p class="form-error" id="taskError" role="alert"></p>
+              <div class="btn-row">
+                <button type="submit" class="btn primary" id="taskSubmit">Add task</button>
+                <button type="button" class="btn" id="taskCancel" hidden>Cancel edit</button>
+              </div>
+            </form>
+          </article>
+
+          <div class="toolbar">
+            <input type="search" id="taskSearch" placeholder="Search tasks..." aria-label="Search in task list" />
+            <select id="taskFilter" aria-label="Filter tasks">
+              <option value="all">All</option>
+              <option value="pending">Pending</option>
+              <option value="completed">Completed</option>
+            </select>
+            <select id="taskSort" aria-label="Sort tasks">
+              <option value="due">Sort by due date</option>
+              <option value="priority">Sort by priority</option>
+            </select>
+          </div>
+          <div id="taskList" class="task-list"></div>
+        </section>
+
+        <!-- ===== CALENDAR ===== -->
+        <section id="calendar" class="page" aria-labelledby="calTitle">
+          <h1 id="calTitle">Calendar</h1>
+          <p class="muted">Click any date to inspect scheduled tasks.</p>
+          <div class="cal-layout">
+            <article class="panel">
+              <div class="cal-header">
+                <button class="icon-btn" id="prevMonth" aria-label="Previous month">◀</button>
+                <h2 id="calMonth"></h2>
+                <button class="icon-btn" id="nextMonth" aria-label="Next month">▶</button>
+              </div>
+              <div class="cal-grid cal-days"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+              <div class="cal-grid" id="calGrid"></div>
+            </article>
+            <article class="panel">
+              <h2 id="selectedDateTitle">Tasks</h2>
+              <div id="selectedDateTasks"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ===== AI ASSISTANT ===== -->
+        <section id="assistant" class="page" aria-labelledby="aiTitle">
+          <h1 id="aiTitle">AI Assistant</h1>
+          <p class="muted">Smart task coach powered by your live PocketBase task list.</p>
+          <article class="panel chat">
+            <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
+            <div class="prompts" id="suggestedPrompts">
+              <button type="button" class="chip">Plan my day</button>
+              <button type="button" class="chip">Prioritize my tasks</button>
+              <button type="button" class="chip">Give me productivity tips</button>
+              <button type="button" class="chip">Help me manage my time</button>
+            </div>
+            <form id="chatForm" class="chat-form">
+              <label class="sr-only" for="chatInput">Message</label>
+              <input type="text" id="chatInput" placeholder="Ask for help with your tasks..." autocomplete="off" />
+              <button type="submit" class="btn primary">Send</button>
+            </form>
+          </article>
+        </section>
+
+        <!-- ===== ANALYTICS ===== -->
+        <section id="analytics" class="page" aria-labelledby="anTitle">
+          <h1 id="anTitle">Productivity Analytics</h1>
+          <p class="muted">Real-time completion trends across your workspace.</p>
+          <div class="card-grid">
+            <article class="stat-card"><span class="stat-icon green">🏆</span><div><p>Total completed</p><strong id="anDone">0</strong></div></article>
+            <article class="stat-card"><span class="stat-icon blue">📈</span><div><p>Completion rate</p><strong id="anPercent">0%</strong></div></article>
+            <article class="stat-card"><span class="stat-icon purple">🔥</span><div><p>Completed today</p><strong id="anToday">0</strong></div></article>
+          </div>
+          <div class="two-col">
+            <article class="panel"><h2>Weekly overview</h2><div id="weekChart" class="week-chart"></div></article>
+            <article class="panel"><h2>Progress by priority</h2><div id="priorityBars"></div></article>
+          </div>
+        </section>
+
+        <!-- ===== SETTINGS ===== -->
+        <section id="settings" class="page" aria-labelledby="setTitle">
+          <h1 id="setTitle">Settings</h1>
+          <p class="muted">Update your profile name and workspace preferences.</p>
+          <article class="panel">
+            <form id="settingsForm" novalidate>
+              <div class="form-grid">
+                <div class="field"><label for="setName">Display Name</label><input type="text" id="setName" /></div>
+                <div class="field"><label for="setEmail">Account Email</label><input type="email" id="setEmail" disabled /></div>
+              </div>
+              <label class="check"><input type="checkbox" id="setDark" /> Dark mode</label>
+              <label class="check"><input type="checkbox" id="setNotif" /> Show due-date notifications</label>
+              <p class="form-error" id="settingsError" role="alert"></p>
+              <button type="submit" class="btn primary">Save settings</button>
+            </form>
+          </article>
+        </section>
+
+      </main>
+
+      <footer class="footer">Automate Task · Synced with PocketBase · ⛄ Holiday Edition</footer>
+    </div>
+  </div>
+
+  <!-- Confetti Canvas & Toast -->
+  <canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
